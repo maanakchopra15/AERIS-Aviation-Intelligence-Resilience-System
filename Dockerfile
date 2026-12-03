@@ -13,7 +13,7 @@ COPY Backend/requirements.txt /app/Backend/requirements.txt
 RUN pip install --no-cache-dir -r Backend/requirements.txt
 COPY Backend/ /app/Backend/
 COPY Data/aeris.db /app/Data/aeris.db
-COPY Testing/.gitkeep /app/Testing/.gitkeep
+RUN mkdir -p /app/Testing
 COPY --from=frontend /app/Frontend/dist /app/Frontend/dist
 EXPOSE 10000
 CMD ["sh", "-c", "uvicorn main:app --app-dir Backend --host 0.0.0.0 --port ${PORT:-10000}"]
