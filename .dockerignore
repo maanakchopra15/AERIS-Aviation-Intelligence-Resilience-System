@@ -5,5 +5,5 @@
 **/.env.*
 .git
 Testing/*
-!Testing/.gitkeep
+!Testing/recovery_local_search_results.json
 Frontend/dist
