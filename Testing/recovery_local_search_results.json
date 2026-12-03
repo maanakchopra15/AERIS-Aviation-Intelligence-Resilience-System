@@ -1,0 +1,83 @@
+{
+  "scenario_id": "heathrow_300_v1",
+  "disruptions": {
+    "R001": 15,
+    "R030": 60,
+    "R075": 30
+  },
+  "simulation_clock_minutes": 0,
+  "changed_rotations": [
+    {
+      "rotation_id": "R039",
+      "final_shift_minutes": 75,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R043",
+      "final_shift_minutes": 0,
+      "assigned_gate": "G01",
+      "assigned_team": "T01"
+    },
+    {
+      "rotation_id": "R052",
+      "final_shift_minutes": 22,
+      "assigned_gate": "G01",
+      "assigned_team": "T01"
+    },
+    {
+      "rotation_id": "R057",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R066",
+      "final_shift_minutes": 22,
+      "assigned_gate": "G01",
+      "assigned_team": "T01"
+    },
+    {
+      "rotation_id": "R069",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R082",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R096",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R108",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R118",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R131",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    },
+    {
+      "rotation_id": "R144",
+      "final_shift_minutes": 53,
+      "assigned_gate": "G06",
+      "assigned_team": "T06"
+    }
+  ]
+}
