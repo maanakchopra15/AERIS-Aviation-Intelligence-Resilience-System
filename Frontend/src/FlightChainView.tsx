@@ -38,6 +38,18 @@ type FlightChainResponse = {
   edges: FlightChainEdge[]
 }
 
+type TraversalResult = {
+  algorithm: string
+  selected_rotation: string
+  max_depth: number
+  graph_node_count: number
+  graph_edge_count: number
+  visited_node_count: number
+  related_rotation_count: number
+  related_rotations: { rotation_id: string; hops: number }[]
+  note: string
+}
+
 const colours: Record<string, string> = {
   rotation: '#38bdf8',
   aircraft: '#a78bfa',
@@ -133,6 +145,11 @@ export default function FlightChainView() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [inspectedId, setInspectedId] = useState('R001')
+  const [traversalAlgorithm, setTraversalAlgorithm] = useState<'bfs' | 'dfs'>('bfs')
+  const [traversalDepth, setTraversalDepth] = useState(4)
+  const [traversal, setTraversal] = useState<TraversalResult | null>(null)
+  const [traversalError, setTraversalError] = useState('')
+  const [traversalLoading, setTraversalLoading] = useState(false)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -184,6 +201,32 @@ export default function FlightChainView() {
 
     return () => controller.abort()
   }, [rotationId])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function loadTraversal() {
+      setTraversalLoading(true)
+      setTraversalError('')
+      setTraversal(null)
+      try {
+        const response = await fetch(
+          `/api/flightchain/${encodeURIComponent(rotationId)}/traverse?algorithm=${traversalAlgorithm}&depth=${traversalDepth}`,
+          { signal: controller.signal }
+        )
+        if (!response.ok) throw new Error(`Traversal API returned HTTP ${response.status}`)
+        const result = await response.json() as TraversalResult
+        setTraversal(result)
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setTraversalError(err instanceof Error ? err.message : 'Traversal unavailable')
+        }
+      } finally {
+        if (!controller.signal.aborted) setTraversalLoading(false)
+      }
+    }
+    loadTraversal()
+    return () => controller.abort()
+  }, [rotationId, traversalAlgorithm, traversalDepth])
 
   const layout = useMemo(
     () => data ? getLayout(data) : { nodes: [], edges: [] },
@@ -280,6 +323,63 @@ export default function FlightChainView() {
           </div>
         ))}
       </div>
+
+      <section className="mb-5 border border-cyan-900/60 bg-[#0d1828] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-lg font-semibold text-white">NetworkX graph traversal</h2>
+            <p className="mt-1 text-xs text-slate-400">
+              BFS explores nearest connections first; DFS follows one branch before backtracking.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-xs text-slate-400" htmlFor="flightchain-depth">Max hops</label>
+            <select id="flightchain-depth" value={traversalDepth}
+              onChange={event => setTraversalDepth(Number(event.target.value))}
+              className="border border-slate-700 bg-[#091421] px-2 py-2 text-sm text-white">
+              <option value={2}>2</option>
+              <option value={4}>4</option>
+              <option value={6}>6</option>
+            </select>
+            {(['bfs', 'dfs'] as const).map(method => (
+              <button key={method} type="button"
+                aria-pressed={traversalAlgorithm === method}
+                onClick={() => setTraversalAlgorithm(method)}
+                className={`border px-3 py-2 text-xs font-semibold tracking-wider ${traversalAlgorithm === method
+                  ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
+                  : 'border-slate-700 text-slate-400 hover:border-slate-500'}`}>
+                {method.toUpperCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="mt-4 text-sm text-slate-300" aria-live="polite">
+          {traversalLoading ? 'Analysing resource connections...' :
+            traversalError ? <span className="text-red-300">{traversalError}</span> :
+            traversal ? (
+              <>
+                <div className="flex flex-wrap gap-x-6 gap-y-2">
+                  <span>Graph: <strong className="text-white">{traversal.graph_node_count} nodes</strong></span>
+                  <span><strong className="text-white">{traversal.graph_edge_count} edges</strong></span>
+                  <span>Visited: <strong className="text-white">{traversal.visited_node_count}</strong></span>
+                  <span>Connected rotations: <strong className="text-white">{traversal.related_rotation_count}</strong></span>
+                </div>
+                <p className="mt-3 text-xs text-slate-400">Rotations discovered in {traversal.algorithm} order (first 20):</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {traversal.related_rotations.slice(0, 20).map((r, i) => (
+                    <span key={`${r.rotation_id}-${i}`}
+                      className="aeris-mono border border-slate-700 bg-[#091421] px-2 py-1 text-xs text-cyan-200"
+                      title={`${r.hops} graph hops from selected rotation`}>
+                      {r.rotation_id} <span className="text-slate-500">({r.hops}h)</span>
+                    </span>
+                  ))}
+                  {traversal.related_rotation_count === 0 && <span>No other rotations at this depth.</span>}
+                </div>
+                <p className="mt-3 text-xs text-amber-200/80">{traversal.note}</p>
+              </>
+            ) : null}
+        </div>
+      </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <section className="overflow-hidden border border-slate-800 bg-[#091421]">
