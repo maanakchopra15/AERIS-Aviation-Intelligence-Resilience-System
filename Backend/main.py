@@ -225,6 +225,68 @@ def flightchain(rotation_id: str):
     }
 
 
+
+@app.get("/api/flightchain/{rotation_id}/traverse")
+def traverse_flightchain(
+    rotation_id: str,
+    algorithm: str = Query(default="bfs", pattern="^(bfs|dfs)$"),
+    depth: int = Query(default=4, ge=1, le=6),
+):
+    """Explore shared-resource connectivity, not physical delay causation.
+
+    A bipartite undirected NetworkX graph joins each rotation to its assigned
+    aircraft, gate and ground team. BFS explores nearest connections first;
+    DFS explores one branch before backtracking. The depth counts graph edges,
+    so depth=2 reaches directly related rotations via one shared resource.
+    """
+    import networkx as nx
+
+    scenario = fetch_rotations()
+    selected_id = rotation_id.strip().upper()
+    if not any(r["rotation_id"] == selected_id for r in scenario):
+        raise HTTPException(status_code=404, detail=f"Rotation {selected_id} not found")
+
+    graph = nx.Graph()
+    for rotation in scenario:
+        rid = rotation["rotation_id"]
+        graph.add_node(rid, kind="rotation")
+        for kind, resource_id in resource_keys(rotation):
+            resource_node = f"{kind}:{resource_id}"
+            graph.add_node(resource_node, kind=kind)
+            graph.add_edge(rid, resource_node)
+
+    if algorithm == "bfs":
+        traversed_edges = list(nx.bfs_edges(graph, selected_id, depth_limit=depth))
+    else:
+        traversed_edges = list(nx.dfs_edges(graph, selected_id, depth_limit=depth))
+
+    # Each edge introduces one previously unseen node in this traversal tree.
+    discovered = [selected_id]
+    distance = {selected_id: 0}
+    for parent, child in traversed_edges:
+        discovered.append(child)
+        distance[child] = distance[parent] + 1
+
+    rotations = [
+        {"rotation_id": node, "hops": distance[node]}
+        for node in discovered
+        if node != selected_id and graph.nodes[node]["kind"] == "rotation"
+    ]
+    return {
+        "scenario_id": DEFAULT_SCENARIO,
+        "selected_rotation": selected_id,
+        "algorithm": algorithm.upper(),
+        "max_depth": depth,
+        "graph_node_count": graph.number_of_nodes(),
+        "graph_edge_count": graph.number_of_edges(),
+        "visited_node_count": len(discovered),
+        "related_rotation_count": len(rotations),
+        "related_rotations": rotations,
+        "traversal_order": discovered,
+        "note": "Connectivity only: shared resources do not prove an overlap, delay or causal ripple.",
+    }
+
+
 def parse_times(scenario: list[dict]) -> tuple[dict, dict]:
     starts = {r["rotation_id"]: datetime.fromisoformat(r["reservation_start"]) for r in scenario}
     ends = {r["rotation_id"]: datetime.fromisoformat(r["reservation_end"]) for r in scenario}
