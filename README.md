@@ -1,25 +1,23 @@
 # AERIS
+### Aviation Intelligence and Resilience System
 
-AERIS is a university project exploring airport disruption recovery. It uses a simulated Heathrow scenario with 300 flight movements and 150 aircraft rotations.
+AERIS is a final-year Computing Science project developed to explore intelligent airport disruption recovery and operational decision-making.
 
-The application shows shared resource connections, simulates delays, compares recovery plans and checks approval requirements before recommending changes.
+The system uses a simulated Heathrow dataset containing 300 flight movements and 150 aircraft rotations. It analyses resource dependencies, identifies how delays affect connected operations and generates recovery plans while considering scheduling constraints.
 
-## Built with
+### Key Features
 
-React, TypeScript, FastAPI, SQLite, NetworkX, OR-Tools and Docker.
+- **FlightChain:** Visualises connections between aircraft rotations and shared resources using graph algorithms.
+- **Ripple Detection:** Simulates how disruptions propagate through airport operations.
+- **Recovery Optimisation:** Uses OR-Tools to identify feasible scheduling alternatives and reduce cumulative delays.
+- **Decision Intelligence:** Evaluates resource reassignment approvals and provides validated fallback options.
 
-## Run locally
+### Technologies
 
-```bash
-docker build -t aeris .
-docker run --rm -p 10000:10000 aeris
-```
+React, TypeScript, Python, FastAPI, SQLite, NetworkX, OR-Tools and Docker.
 
-Open http://localhost:10000.
+### Project Links
 
-## Links
+**Live Application:** https://aeris-aviation-intelligence.onrender.com/
 
-- [Live application](https://aeris-aviation-intelligence.onrender.com/)
-- [GitHub repository](https://github.com/maanakchopra15/AERIS-Aviation-Intelligence-Resilience-System)
-
-AERIS is a research prototype. The schedules and resources are simulated, and the application is not intended for live airport operations.
+AERIS is a research prototype using simulated operational data and is not intended for live airport operations.
